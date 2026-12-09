@@ -34,6 +34,16 @@ data "aws_ami" "amazon_linux" {
   }
 }
 
+resource "tls_private_key" "instance" {
+  algorithm = "RSA"
+  rsa_bits  = 4096
+}
+
+resource "aws_key_pair" "instance" {
+  key_name   = var.key_name
+  public_key = tls_private_key.instance.public_key_openssh
+}
+
 resource "aws_security_group" "instance" {
   name_prefix = "${var.instance_name}-"
   description = "Security group for ${var.instance_name}"
@@ -68,7 +78,7 @@ resource "aws_instance" "this" {
   instance_type               = var.instance_type
   subnet_id                   = data.aws_subnets.default.ids[0]
   vpc_security_group_ids      = [aws_security_group.instance.id]
-  key_name                    = var.key_name
+  key_name                    = aws_key_pair.instance.key_name
   associate_public_ip_address = true
 
   metadata_options {

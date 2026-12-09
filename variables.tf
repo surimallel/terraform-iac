@@ -17,10 +17,8 @@ variable "instance_name" {
 }
 
 variable "key_name" {
-  description = "Optional name of an existing EC2 key pair for SSH access."
+  description = "Name of the EC2 key pair generated and managed by Terraform."
   type        = string
-  default     = null
-  nullable    = true
 }
 
 variable "ssh_allowed_cidr" {

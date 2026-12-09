@@ -6,11 +6,11 @@ IMDSv2. Inbound SSH is disabled unless you explicitly configure it.
 
 ## Files
 
-- `terraform.tf`: Terraform and AWS provider version constraints.
+- `terraform.tf`: Terraform, AWS provider, and TLS provider version constraints.
 - `provider.tf`: AWS provider configuration.
 - `main.tf`: Default VPC/subnet lookup, security group, AMI lookup, and instance.
 - `variables.tf` and `terraform.tfvars`: Configurable deployment values.
-- `outputs.tf`: Instance ID, public IP, and AMI ID.
+- `outputs.tf`: Instance details and the sensitive SSH private-key output.
 - `Jenkinsfile`: Format, validation, plan, and manually approved apply stages.
 
 ## Deploy locally
@@ -29,10 +29,19 @@ terraform plan
 terraform apply
 ```
 
-To enable SSH, create an EC2 key pair and set `key_name` to its name and
-`ssh_allowed_cidr` to your public IPv4 address in CIDR notation (for example,
-`203.0.113.10/32`, replaced with your actual address). Do not use
-`0.0.0.0/0`. If these values are left null, inbound SSH remains disabled.
+Terraform creates an RSA key pair named by `key_name` in `terraform.tfvars`
+and attaches it to the EC2 instance. To enable SSH, set `ssh_allowed_cidr` to
+your public IPv4 address in CIDR notation (for example, `203.0.113.10/32`,
+replaced with your actual address). Do not use `0.0.0.0/0`; leaving this value
+null keeps inbound SSH disabled.
+
+Terraform stores the generated private key in state and in saved plan files.
+Protect both: use an encrypted remote backend with restricted access, secure
+the Jenkins workspace, and never commit state or plan files. Retrieve the key
+only when needed with `terraform output -raw instance_private_key` and save it
+to a secure location; do not print it in build logs. If the private key is lost,
+Terraform cannot recover it after the state is lost, and replacing the key pair
+does not update an already-running instance's authorized keys.
 
 Run `terraform destroy` when you no longer need the instance.
 
