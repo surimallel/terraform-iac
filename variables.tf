@@ -10,6 +10,12 @@ variable "instance_type" {
   default     = "t3.micro"
 }
 
+variable "availability_zone" {
+  description = "Availability Zone containing the subnet for the EC2 instance."
+  type        = string
+  default     = "us-east-1a"
+}
+
 variable "instance_name" {
   description = "Name tag for the EC2 instance."
   type        = string

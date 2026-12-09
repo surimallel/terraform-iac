@@ -1,8 +1,8 @@
 # Terraform EC2 example
 
 Creates an Amazon Linux 2023 EC2 instance in the AWS account's default VPC and
-first available subnet. The instance uses encrypted root storage and requires
-IMDSv2. Inbound SSH is disabled unless you explicitly configure it.
+configured Availability Zone. The instance uses encrypted root storage and
+requires IMDSv2. Inbound SSH is disabled unless you explicitly configure it.
 
 ## Files
 
@@ -34,6 +34,11 @@ and attaches it to the EC2 instance. To enable SSH, set `ssh_allowed_cidr` to
 your public IPv4 address in CIDR notation (for example, `203.0.113.10/32`,
 replaced with your actual address). Do not use `0.0.0.0/0`; leaving this value
 null keeps inbound SSH disabled.
+
+The subnet is selected from `availability_zone` in `terraform.tfvars`. The
+default is `us-east-1a`, where `t3.micro` is supported in `us-east-1`. If you
+change the AWS region or instance type, choose an Availability Zone that has
+both a default-VPC subnet and support for that instance type.
 
 Terraform stores the generated private key in state and in saved plan files.
 Protect both: use an encrypted remote backend with restricted access, secure
