@@ -38,11 +38,13 @@ Run `terraform destroy` when you no longer need the instance.
 
 ## Jenkins
 
-Use a Jenkins agent with Terraform installed and the AWS Credentials Plugin
-enabled. In Jenkins, add an AWS credential for the IAM user and set its
-credential ID to `aws-terraform-creds`. The pipeline binds that credential
-only while running Terraform commands; the IAM user's ARN does not need to be
-in the Jenkinsfile. The pipeline validates and plans, then waits for manual
+Use a Jenkins agent with Terraform and the Credentials Binding Plugin enabled.
+In Jenkins, add a `Username with password` credential for the IAM user:
+use the AWS access key ID as the username, the AWS secret access key as the
+password, and set the credential ID to `aws-terraform-creds`. The pipeline
+binds these values as `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` only
+while running Terraform commands. The IAM user's ARN does not need to be in
+the Jenkinsfile. The pipeline validates and plans, then waits for manual
 approval before applying the saved plan. Configure a remote Terraform backend
 for reliable state persistence across builds. It does not store AWS credentials
 in the repository.

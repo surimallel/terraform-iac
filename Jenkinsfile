@@ -15,7 +15,11 @@ pipeline {
 
     stage('Terraform Init') {
       steps {
-        withCredentials([[$class: 'AmazonWebServicesCredentialsBinding', credentialsId: 'aws-terraform-creds']]) {
+        withCredentials([usernamePassword(
+          credentialsId: 'aws-terraform-creds',
+          usernameVariable: 'AWS_ACCESS_KEY_ID',
+          passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+        )]) {
           sh 'terraform init -input=false'
         }
       }
@@ -30,7 +34,11 @@ pipeline {
 
     stage('Terraform Plan') {
       steps {
-        withCredentials([[$class: 'AmazonWebServicesCredentialsBinding', credentialsId: 'aws-terraform-creds']]) {
+        withCredentials([usernamePassword(
+          credentialsId: 'aws-terraform-creds',
+          usernameVariable: 'AWS_ACCESS_KEY_ID',
+          passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+        )]) {
           sh 'terraform plan -input=false -out=tfplan'
         }
       }
@@ -39,7 +47,11 @@ pipeline {
     stage('Approve and Apply') {
       steps {
         input message: 'Apply this Terraform plan to AWS?', ok: 'Apply'
-        withCredentials([[$class: 'AmazonWebServicesCredentialsBinding', credentialsId: 'aws-terraform-creds']]) {
+        withCredentials([usernamePassword(
+          credentialsId: 'aws-terraform-creds',
+          usernameVariable: 'AWS_ACCESS_KEY_ID',
+          passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+        )]) {
           sh 'terraform apply -input=false tfplan'
         }
       }
